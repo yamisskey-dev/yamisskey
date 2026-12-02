@@ -391,7 +391,7 @@ const visibility = ref(
 			? store.s.visibility
 			: prefer.s.defaultNoteVisibility),
 );
-const visibleUsers = ref<Misskey.entities.UserDetailed[]>([]);
+const visibleUsers = ref<Misskey.entities.UserLite[]>([]);
 if (props.initialVisibleUsers) {
 	props.initialVisibleUsers.forEach((u) => pushVisibleUser(u));
 }
@@ -798,11 +798,7 @@ if (
 		}
 
 		if (replyTargetNote.value.userId !== $i.id) {
-			misskeyApi("users/show", { userId: replyTargetNote.value.userId }).then(
-				(user) => {
-					pushVisibleUser(user);
-				},
-			);
+			pushVisibleUser(replyTargetNote.value.user);
 		}
 	}
 }
@@ -1200,7 +1196,7 @@ function openPostFormSettings() {
 }
 //#endregion
 
-function pushVisibleUser(user: Misskey.entities.UserDetailed) {
+function pushVisibleUser(user: Misskey.entities.UserLite) {
 	if (
 		!visibleUsers.value.some(
 			(u) => u.username === user.username && u.host === user.host,
@@ -1930,7 +1926,8 @@ async function openAccountMenu(ev: PointerEvent) {
 							};
 						});
 					}
-					if (draft.visibleUserIds) {
+					visibleUsers.value = [];
+					if (draft.visibleUserIds != null && draft.visibleUserIds.length > 0) {
 						misskeyApi("users/show", { userIds: draft.visibleUserIds }).then(
 							(users) => {
 								users.forEach((u) => pushVisibleUser(u));
@@ -1946,15 +1943,6 @@ async function openAccountMenu(ev: PointerEvent) {
 							draft.channel as unknown as Misskey.entities.Channel;
 					// やみノートモードの復元（yamisskey独自機能）
 					isNoteInYamiMode.value = draft.isNoteInYamiMode ?? false;
-
-					visibleUsers.value = [];
-					draft.visibleUserIds?.forEach((uid) => {
-						if (!visibleUsers.value.some((u) => u.id === uid)) {
-							misskeyApi("users/show", { userId: uid }).then((user) => {
-								pushVisibleUser(user);
-							});
-						}
-					});
 
 					serverDraftId.value = draft.id;
 				},
