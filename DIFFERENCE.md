@@ -1,5 +1,31 @@
 # DIFFRENCE
 
+## Unreleased
+
+### Misskey 2026.11.0への追従
+
+本家Misskey 2026.11.0をdevelopブランチにマージしました。upstream の詳細は CHANGELOG.md を参照してください。
+
+#### 運用上の注意（upstream 由来）
+- Node.js v22 のサポート終了（v22 では起動しない）。最低動作バージョンは 24.22.3 / 26.13.1（Docker Image は Node.js 26.13.1）。pnpm は 12.17.0
+- 起動スクリプト `scripts/start.mjs` の新設。`pnpm start` / `pnpm migrateandstart` と Docker Image は内部でこれを使う。`NODE_OPTIONS` の `--require` / `--import` の相対パスは起動ディレクトリ（通常はリポジトリのルート）基準で解決されるようになる
+- `pnpm compile-config` の廃止。設定は起動時に `.config/default.yml` を直接読む
+- `deliverJobConcurrency` / `inboxJobConcurrency` / `relationshipJobConcurrency` が 1 未満など不正な値の場合は起動時に停止する
+- migration 1 件（`FixMetaMigratedConfigColumnDefaults`）
+
+#### Upstream の主な変更
+- General: Mastodon など Misskey 以外のソフトウェアによる引用ノートの表示改善
+- Client: デッキのチャンネルカラム上部への投稿フォーム表示、URL プレビューの埋め込みプレイヤーの自動再生設定（既定は有効＝従来どおり）、設定検索にプライバシー設定が出ない問題の修正
+- Server: メモリ使用量の削減、ローカルタイムラインで「TLに他の人への返信を含める」が無効でも他人への返信が含まれることがある問題の修正、プッシュ通知の購読解除の修正、ドライブのファイル一覧がタイムアウトする問題の修正
+
+#### Yamisskey 側の追従対応
+- version を `2026.11.0-yami-1.9.41` に更新（本家追従のみのため yami suffix 据え置き）
+- `MfmService.fromHtml` の引数変更（第 2 引数がオプションオブジェクト化）に追従: ノートインポート（`ImportNotesProcessorService`）の呼び出しを `{ hashtagNames }` 形式に変更
+- `MkPostForm`: 公開範囲の指定ユーザーを `UserLite` で保持する upstream の変更（返信時・下書き復元時の `users/show` 呼び出し削減）を取り込み、やみノートモードの復元処理は維持
+- `backend/test/utils.ts`: `connectStream` の匿名接続対応を取り込み
+- `pnpm-lock.yaml`: upstream 版を採用したうえで yami 独自依存（`katex`）を復元
+- `misskey-js` autogen を再生成（差分なし）
+
 ## 2026.10.1-yami-1.9.41
 
 ### Misskey 2026.10.1への追従
