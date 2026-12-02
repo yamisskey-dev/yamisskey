@@ -158,11 +158,13 @@ jobs:
           echo "🚀 Creating production release for yami version"
           gh release create "${{ steps.version.outputs.current_version }}" \
             --title "Release ${{ steps.version.outputs.current_version }}" \
-            --notes "${{ steps.difference.outputs.difference }}" \
+            --notes "$RELEASE_NOTES" \
             --target master \
             --latest
         env:
           GITHUB_TOKEN: ${{ steps.release-app-token.outputs.token }}
+          # リリースノートを script に直接展開するとバッククォート等がシェルに解釈されるため env 経由で渡す
+          RELEASE_NOTES: ${{ steps.difference.outputs.difference }}
 
       - name: Summary
         if: steps.version.outputs.should_create_release == 'true' && steps.tag_check.outputs.tag_exists == 'false'
