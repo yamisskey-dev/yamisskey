@@ -1,5 +1,28 @@
 # DIFFRENCE
 
+## 2026.11.1-yami-1.9.41
+
+### Misskey 2026.11.1への追従
+
+本家Misskey 2026.11.1をdevelopブランチにマージしました。upstream の詳細は CHANGELOG.md を参照してください。
+
+#### 運用上の注意（upstream 由来）
+- pnpm は 12.20.0（Node.js の要件は 2026.11.0 から変更なし）
+- migration 1 件（`following-request-id`: フォロー関係に元の Follow アクティビティの ID を保持する列を追加）
+
+#### Upstream の主な変更
+- General: 依存関係の更新、翻訳の更新
+- Client: アンテナのタイムラインページから他のアンテナへの切り替え、画像・動画ビューワーを範囲外タップで閉じる、URL プレビューを自動展開するオプション（既定は無効）、みつけるのリモートユーザー一覧にローカルユーザーが表示される問題の修正
+- Server: フォロー解除やフォローリクエストの取り消しが相手サーバーに反映されないことがある問題の修正、リストのタイムラインでメンバーごとの「TLに他の人への返信を含める」が反映されない問題の修正、管理者によるアイコン・バナーの強制リセットが反映・配信されない問題の修正、セキュリティに関する修正
+
+#### Yamisskey 側の追従対応
+- version を `2026.11.1-yami-1.9.41` に更新（本家追従のみのため yami suffix 据え置き）
+- `UserFollowingService.cancelFollowRequest`: upstream のフォローリクエスト取得方法の変更を取り込みつつ、リクエストが存在しない場合にエラーにせず無視する yami の挙動（フォローリクエスト自動拒否のため）を維持
+- `UserBlockingService`: yami の通知（`NotificationService`）と upstream のリスト処理（`UserListService`）を併存
+- `MkSignupDialog.form`: yami の任意メールアドレス入力を維持したまま、upstream の入力中の状態クリア（`onInputEmail`）を取り込み
+- `.devcontainer`: Node.js / pnpm の導入が upstream の `install-toolchain.sh` に移行。yami で追加している Claude Code の feature のみ残した
+- `misskey-js` autogen を再生成（差分なし）
+
 ## 2026.11.0-yami-1.9.41
 
 ### Misskey 2026.11.0への追従

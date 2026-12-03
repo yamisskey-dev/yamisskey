@@ -4,17 +4,12 @@
 	"service": "app",
 	"workspaceFolder": "/workspace",
 	"features": {
-		"ghcr.io/devcontainers/features/node:1": {
-			"version": "26.13.1"
-		},
-		"ghcr.io/devcontainers-extra/features/pnpm:2": {
-			"version": "10.20.0"
-		},
 		"ghcr.io/anthropics/devcontainer-features/claude-code:1": {
 			"version": "2.0.14"
 		}
 	},
 	"forwardPorts": [3000],
+	"onCreateCommand": "/bin/bash .devcontainer/install-toolchain.sh",
 	"postCreateCommand": "/bin/bash .devcontainer/init.sh",
 	"customizations": {
 		"vscode": {
