@@ -1,6 +1,6 @@
 # DIFFRENCE
 
-## Unreleased
+## 2026.11.0-yami-1.9.41
 
 ### Misskey 2026.11.0への追従
 
