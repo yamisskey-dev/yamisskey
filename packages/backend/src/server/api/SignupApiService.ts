@@ -228,7 +228,8 @@ export class SignupApiService {
 					email: emailAddress,
 					username: username,
 					password: hash,
-					reason: reason,
+					// 承認制でない場合 reason は送られてこないが、カラムは NOT NULL なので空文字で埋める
+					reason: typeof reason === 'string' ? reason : '',
 				});
 
 				const link = `${this.config.url}/signup-complete/${code}`;
