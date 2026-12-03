@@ -18,6 +18,8 @@ import { QueueService } from '@/core/QueueService.js';
 import { UtilityService } from '@/core/UtilityService.js';
 import { CacheService } from '@/core/CacheService.js';
 import type { UserBlockingService } from '@/core/UserBlockingService.js';
+import { DEFAULT_POLICIES, RoleService } from '@/core/RoleService.js';
+import { UserWebhookService } from '@/core/UserWebhookService.js';
 
 describe('鍵解除時のフォローリクエスト承認', () => {
 	let service: UserFollowingService;
@@ -111,6 +113,8 @@ describe('Undo / Reject が元の Follow アクティビティの ID を参照�
 	const queue = mockDeep<QueueService>();
 	const cache = mockDeep<CacheService>();
 	const blocking = mockDeep<UserBlockingService>();
+	const role = mockDeep<RoleService>();
+	const webhook = mockDeep<UserWebhookService>();
 
 	const localUser = {
 		id: 'local', host: null, uri: null, inbox: null, sharedInbox: null, movedToUri: null,
@@ -134,6 +138,8 @@ describe('Undo / Reject が元の Follow アクティビティの ID を参照�
 		mockReset(queue);
 		mockReset(cache);
 		mockReset(blocking);
+		mockReset(role);
+		mockReset(webhook);
 
 		const module = await Test.createTestingModule({
 			providers: [
@@ -149,6 +155,8 @@ describe('Undo / Reject が元の Follow アクティビティの ID を参照�
 				{ provide: QueueService, useValue: queue },
 				{ provide: CacheService, useValue: cache },
 				{ provide: 'UserBlockingService', useValue: blocking },
+				{ provide: RoleService, useValue: role },
+				{ provide: UserWebhookService, useValue: webhook },
 			],
 		}).useMocker(() => mockDeep()).compile();
 		service = module.get(UserFollowingService);
@@ -163,6 +171,9 @@ describe('Undo / Reject が元の Follow アクティビティの ID を参照�
 		users.findOneByOrFail.mockResolvedValue({ movedToUri: null } as MiUser);
 		followings.insert.mockResolvedValue({} as never);
 		cache.userProfileCache.fetch.mockResolvedValue({ followedMessage: null } as never);
+		// yami: フォロー / フォロー解除時にロールポリシーと unfollow の webhook を参照する
+		role.getUserPolicies.mockResolvedValue(DEFAULT_POLICIES);
+		webhook.getActiveWebhooks.mockResolvedValue([]);
 	});
 
 	describe('フォロー関係の成立', () => {
